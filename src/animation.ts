@@ -73,6 +73,10 @@ function isAnimationBlocking(animation: Animation): boolean {
         return false;
     }
 
+    if (!(animation.timeline instanceof DocumentTimeline)) {
+        return false;
+    }
+
     const { effect } = animation;
 
     if (!(effect instanceof KeyframeEffect)) {

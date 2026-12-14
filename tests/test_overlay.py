@@ -168,11 +168,12 @@ def test_spotlight_draws_settled_box() -> None:
     assert spot_arguments == [{'box': box, 'label': 'Click here', 'dim': True}]
 
 
-def test_spotlight_without_box_skips_drawing() -> None:
+def test_spotlight_without_box_raises_before_drawing() -> None:
     page = FakePage()
     overlay = overlay_build(page)
 
-    overlay.spotlight(FakeLocator().as_locator(), scroll=False)
+    with pytest.raises(ValueError, match='spotlight target has no bounding box'):
+        overlay.spotlight(FakeLocator().as_locator(), scroll=False)
 
     spot_expressions = [
         expression

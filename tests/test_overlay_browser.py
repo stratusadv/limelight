@@ -9,6 +9,7 @@ from urllib.parse import urlparse
 
 from playwright.sync_api import sync_playwright
 
+from limelight.components.navigator import SCROLL_INTO_VIEW_SCRIPT
 from limelight.config import DemoConfig
 from limelight.overlay.bridge import Bridge
 from limelight.overlay.cursor import Cursor
@@ -65,6 +66,13 @@ PAGE_HTML = """
 </body></html>
 """
 
+PAGE_HTML_BOXLESS = """
+<html><body style="margin:0;height:600px">
+<button id="hidden" style="display:none">Hidden</button>
+<div id="contents" style="display:contents"><span>Inside</span></div>
+</body></html>
+"""
+
 PAGE_HTML_LINK = """
 <html><body style="margin:0;height:600px">
 <a id="next" href="/second"
@@ -74,6 +82,13 @@ PAGE_HTML_LINK = """
 
 PAGE_HTML_SECOND = """
 <html><body style="margin:0;height:600px"><h1 id="landed">Second</h1></body></html>
+"""
+
+PAGE_HTML_SMOOTH = """
+<html style="scroll-behavior:smooth"><body style="margin:0;height:3000px">
+<a id="far" href="/second"
+   style="position:absolute;left:40px;top:2000px;width:120px;height:32px">Far</a>
+</body></html>
 """
 
 PAGE_HTML_TALL = """
@@ -99,6 +114,16 @@ SCROLLBAR_SHOW_SCRIPT = """
 """
 
 SCROLLBAR_HIDE_SCRIPT = '() => delete window.visualViewport.width'
+
+SCROLL_INTO_VIEW_CENTER_OFFSET_SCRIPT = f"""
+(element) => {{
+    ({SCROLL_INTO_VIEW_SCRIPT})(element);
+
+    let rect = element.getBoundingClientRect();
+
+    return rect.top + rect.height / 2 - window.innerHeight / 2;
+}}
+"""
 
 SPOT_RECT_SCRIPT = """
 () => {
@@ -385,6 +410,41 @@ def test_overlay_runs_on_a_page_that_refuses_session_storage(browser_page: Page)
     assert refused is True
     assert isinstance(duration, int)
     assert state['speedFactor'] == config.speed_factor
+
+
+def test_scroll_into_view_centers_before_it_returns_on_a_smooth_scrolling_page(
+    browser_page: Page,
+) -> None:
+    browser = browser_page.context.browser
+
+    assert browser is not None
+
+    page = browser.new_page()
+
+    page.set_content(PAGE_HTML_SMOOTH)
+
+    offset_px = page.locator('#far').evaluate(SCROLL_INTO_VIEW_CENTER_OFFSET_SCRIPT)
+
+    page.close()
+
+    assert abs(offset_px) <= 1
+
+
+@pytest.mark.parametrize('selector', ['#contents', '#hidden'])
+def test_spotlight_raises_on_an_element_with_no_box(
+    demo_page: tuple[Page, Overlay],
+    selector: str,
+) -> None:
+    page, overlay = demo_page
+
+    overlay_install(page, overlay, PAGE_HTML_BOXLESS)
+
+    assert page.locator(selector).count() == 1
+
+    with pytest.raises(ValueError, match='spotlight target has no bounding box'):
+        overlay.spotlight(page.locator(selector), label='Here', scroll=False)
+
+    assert page.locator('#limelight-spot').count() == 0
 
 
 def test_spot_follows_page_scroll(demo_page: tuple[Page, Overlay]) -> None:

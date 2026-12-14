@@ -508,6 +508,7 @@ class Overlay:
         :param dim: Whether the rest of the page is dimmed.
         :param scroll: Whether the element is scrolled into view first.
         :param hold_ms: The time the highlight is held, or None for the default.
+        :raises ValueError: If the element has no bounding box.
         """
 
         self._bridge.call('captionRemove')
@@ -518,10 +519,13 @@ class Overlay:
 
         box = self._cursor.box(locator)
 
-        if box is not None:
-            argument = {'box': box, 'label': label, 'dim': dim}
-            self._bridge.call('spot', argument)
+        if box is None:
+            message = 'spotlight target has no bounding box; is it visible?'
+            raise ValueError(message)
 
+        argument = {'box': box, 'label': label, 'dim': dim}
+
+        self._bridge.call('spot', argument)
         self._playback.wait(self._playback.step_ms_of(hold_ms))
         self._bridge.call('spotClear')
 

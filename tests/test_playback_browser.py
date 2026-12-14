@@ -152,6 +152,17 @@ PAGE_FRAMED = """
 </body></html>
 """
 
+SCROLL_DRIVEN_RUNNING = """
+() => document.getAnimations().some(
+    (animation) => animation.timeline instanceof ScrollTimeline && animation.playState === 'running'
+)
+"""
+
+SCROLL_DRIVEN_STYLE = """
+@keyframes shade { from { background-color: #eee; } to { background-color: #ccc; } }
+#open { animation: shade linear both; animation-timeline: scroll(root); }
+"""
+
 TIMER_DELAY_MS_MAX = 2_147_483_647
 URL_FRAMED = 'http://limelight.test/framed'
 URL_UNDER_BAR = 'http://limelight.test/underbar'
@@ -502,6 +513,15 @@ def test_settle_ignores_the_overlays_own_fade(animated_page: tuple[Page, Overlay
 
     page.evaluate('() => window.__limelight.backdropShow()')
 
+    assert settle_ms(page) < 300
+
+
+def test_settle_ignores_a_scroll_driven_animation(animated_page: tuple[Page, Overlay]) -> None:
+    page, _ = animated_page
+
+    page.add_style_tag(content=SCROLL_DRIVEN_STYLE)
+
+    assert page.evaluate(SCROLL_DRIVEN_RUNNING) is True
     assert settle_ms(page) < 300
 
 

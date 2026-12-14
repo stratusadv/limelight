@@ -30,6 +30,10 @@ ci:
 docs:
     uv run --only-group docs zensical build --strict
 
+[doc('Serve the documentation site with live reload')]
+docs-run:
+    uv run --only-group docs zensical serve
+
 [doc('Run the examples')]
 example:
     {{ python }} examples/lost_click.py
@@ -60,10 +64,6 @@ lint:
 [doc('List every recipe')]
 list:
     @just --list
-
-[doc('Serve the documentation site with live reload')]
-run-docs:
-    uv run --only-group docs zensical serve
 
 [doc('Install the dependencies and the package in development mode')]
 setup:

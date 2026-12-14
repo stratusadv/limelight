@@ -5,6 +5,7 @@ site_url = "https://stratusadv.github.io/limelight/"
 repo_name = "stratusadv/limelight"
 repo_url = "https://github.com/stratusadv/limelight"
 copyright = "Copyright (c) 2026 Stratus Advanced Technologies"
+dev_addr = "localhost:8004"
 extra_css = ["assets/stylesheets/brand.css"]
 nav = [
     { "Overview" = "overview.md" },
@@ -19,6 +20,7 @@ nav = [
 ]
 
 [project.theme]
+custom_dir = "overrides"
 favicon = "assets/limelight-icon-on-dark-32.png"
 features = [
     "content.code.copy",
@@ -33,12 +35,8 @@ features = [
     "navigation.tracking",
     "search.highlight",
 ]
+font = false
 language = "en"
-logo = "assets/limelight-mark-on-light.svg"
-
-[project.theme.font]
-code = "Fragment Mono"
-text = "Manrope"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: light)"
